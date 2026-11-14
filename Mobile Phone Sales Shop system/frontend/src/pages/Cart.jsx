@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import ConfirmModal from '../components/ConfirmModal';
+import ToastAlert from '../components/ToastAlert';
 
 const IMAGE_BASE = 'http://localhost:5000/uploads/products/';
 
@@ -16,6 +17,9 @@ export default function Cart() {
     getCartSavings
   } = useCart();
   const navigate = useNavigate();
+
+  // Toast state
+  const [toast, setToast] = useState({ type: '', message: '' });
 
   // Confirmation Modal state
   const [confirmModal, setConfirmModal] = useState({
@@ -34,7 +38,7 @@ export default function Cart() {
     try {
       await updateCartQty(orderId, newQty);
     } catch (err) {
-      alert(err.message);
+      setToast({ type: 'error', message: err.message });
     }
   };
 
@@ -49,8 +53,9 @@ export default function Cart() {
         setConfirmModal(prev => ({ ...prev, isOpen: false }));
         try {
           await removeFromCart(item.OrderID);
+          setToast({ type: 'success', message: `Removed "${item.ProductName}" from cart.` });
         } catch (err) {
-          alert(err.message || 'Error removing item from cart');
+          setToast({ type: 'error', message: err.message || 'Error removing item from cart' });
         }
       }
     });
@@ -75,7 +80,14 @@ export default function Cart() {
 
   return (
     <div className="container animate-fade-in" style={{ paddingBottom: '60px' }}>
-      
+      {toast.message && (
+        <ToastAlert
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast({ type: '', message: '' })}
+        />
+      )}
+
       {/* Confirmation Modal */}
       <ConfirmModal
         isOpen={confirmModal.isOpen}
