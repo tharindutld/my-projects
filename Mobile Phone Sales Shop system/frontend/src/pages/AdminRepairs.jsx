@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import AdminLayout from '../components/AdminLayout';
 import ConfirmModal from '../components/ConfirmModal';
 import ToastAlert from '../components/ToastAlert';
+import FieldError from '../components/FieldError';
 
 export default function AdminRepairs() {
   const { token, user, loading: authLoading, API_URL } = useAuth();
@@ -42,6 +43,7 @@ export default function AdminRepairs() {
   const [repairNotes, setRepairNotes] = useState('');
 
   // Toast / Confirm modal state
+  const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [confirmModal, setConfirmModal] = useState({
@@ -150,8 +152,16 @@ export default function AdminRepairs() {
     setError('');
     setSuccess('');
 
-    if (!customerName || !deviceName || !issue || !techId || !repairDate) {
-      setError('Customer name, device details, issue description, technician, and repair date are required.');
+    const errors = {};
+    if (!customerName.trim()) errors.customerName = 'Customer name is required.';
+    if (!deviceName.trim()) errors.deviceName = 'Device name is required.';
+    if (!issue.trim()) errors.issue = 'Reported issue description is required.';
+    if (!isTechnician && !techId) errors.techId = 'Please assign a technician.';
+    if (!repairDate) errors.repairDate = 'Log date is required.';
+
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setError('Please fix the highlighted errors in the form.');
       return;
     }
 
@@ -378,17 +388,19 @@ export default function AdminRepairs() {
               <button onClick={() => { setSelectedRepair(null); setIsAddMode(false); }} className="glass-btn glass-btn-secondary" style={{ padding: '4px 10px', fontSize: '12px' }}>Close</button>
             </div>
 
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+            <form noValidate onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
               
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ fontSize: '13px', fontWeight: '600' }}>Customer Name *</label>
-                <input type="text" className="glass-input" value={customerName} onChange={(e) => setCustomerName(e.target.value)} disabled={isTechnician} required />
+                <label style={{ fontSize: '13px', fontWeight: '600' }}>Customer Name <span className="text-danger">*</span></label>
+                <input type="text" className={`glass-input ${fieldErrors.customerName ? 'input-error' : ''}`} value={customerName} onChange={(e) => { setCustomerName(e.target.value); setFieldErrors(prev => ({ ...prev, customerName: '' })); }} disabled={isTechnician} />
+                <FieldError message={fieldErrors.customerName} />
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <label style={{ fontSize: '13px', fontWeight: '600' }}>Device Name *</label>
-                  <input type="text" className="glass-input" value={deviceName} onChange={(e) => setDeviceName(e.target.value)} disabled={isTechnician} required />
+                  <label style={{ fontSize: '13px', fontWeight: '600' }}>Device Name <span className="text-danger">*</span></label>
+                  <input type="text" className={`glass-input ${fieldErrors.deviceName ? 'input-error' : ''}`} value={deviceName} onChange={(e) => { setDeviceName(e.target.value); setFieldErrors(prev => ({ ...prev, deviceName: '' })); }} disabled={isTechnician} />
+                  <FieldError message={fieldErrors.deviceName} />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   <label style={{ fontSize: '13px', fontWeight: '600' }}>Brand Name</label>
@@ -408,27 +420,30 @@ export default function AdminRepairs() {
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ fontSize: '13px', fontWeight: '600' }}>Reported Issue / Diagnostic *</label>
-                <textarea className="glass-input" style={{ minHeight: '80px', resize: 'vertical' }} value={issue} onChange={(e) => setIssue(e.target.value)} disabled={isTechnician} required />
+                <label style={{ fontSize: '13px', fontWeight: '600' }}>Reported Issue / Diagnostic <span className="text-danger">*</span></label>
+                <textarea className={`glass-input ${fieldErrors.issue ? 'input-error' : ''}`} style={{ minHeight: '80px', resize: 'vertical' }} value={issue} onChange={(e) => { setIssue(e.target.value); setFieldErrors(prev => ({ ...prev, issue: '' })); }} disabled={isTechnician} />
+                <FieldError message={fieldErrors.issue} />
               </div>
 
               {/* Assignment */}
               {!isTechnician && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <label style={{ fontSize: '13px', fontWeight: '600' }}>Assign Technician *</label>
-                  <select className="glass-input" value={techId} onChange={(e) => setTechId(e.target.value)} required>
+                  <label style={{ fontSize: '13px', fontWeight: '600' }}>Assign Technician <span className="text-danger">*</span></label>
+                  <select className={`glass-input ${fieldErrors.techId ? 'input-error' : ''}`} value={techId} onChange={(e) => { setTechId(e.target.value); setFieldErrors(prev => ({ ...prev, techId: '' })); }}>
                     <option value="">Select Technician</option>
                     {technicians.map(t => (
                       <option key={t.id} value={t.id}>{t.first_name} {t.last_name}</option>
                     ))}
                   </select>
+                  <FieldError message={fieldErrors.techId} />
                 </div>
               )}
 
               {/* Dates */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ fontSize: '13px', fontWeight: '600' }}>Log Date *</label>
-                <input type="date" className="glass-input" value={repairDate} onChange={(e) => setRepairDate(e.target.value)} disabled={isTechnician} required />
+                <label style={{ fontSize: '13px', fontWeight: '600' }}>Log Date <span className="text-danger">*</span></label>
+                <input type="date" className={`glass-input ${fieldErrors.repairDate ? 'input-error' : ''}`} value={repairDate} onChange={(e) => { setRepairDate(e.target.value); setFieldErrors(prev => ({ ...prev, repairDate: '' })); }} disabled={isTechnician} />
+                <FieldError message={fieldErrors.repairDate} />
               </div>
 
               {/* Diagnostics Cost pricing */}

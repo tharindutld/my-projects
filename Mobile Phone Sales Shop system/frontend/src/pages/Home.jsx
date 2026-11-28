@@ -574,7 +574,7 @@ export default function Home() {
               <h3 style={{ fontSize: '15px', fontWeight: '700', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <SlidersHorizontal size={17} style={{ color: 'var(--success)' }} /> Price Range
               </h3>
-              <form onSubmit={handleApplyPrice} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <form noValidate onSubmit={handleApplyPrice} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
                   <div>
                     <label style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>Min (LKR)</label>

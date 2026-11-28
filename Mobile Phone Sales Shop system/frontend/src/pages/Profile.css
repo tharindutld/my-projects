@@ -71,6 +71,12 @@
   color: #ffffff !important;
 }
 
+.glass-input.input-error,
+.glass-input.border-danger {
+  border-color: #ef4444 !important;
+  background: rgba(239, 68, 68, 0.08) !important;
+}
+
 .glass-input::placeholder {
   color: #94a3b8 !important;
   opacity: 0.8;

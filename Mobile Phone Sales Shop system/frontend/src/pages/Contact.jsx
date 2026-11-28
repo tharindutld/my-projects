@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Mail, Phone, MapPin, Send, AlertCircle, CheckCircle2, Clock, Globe, Share2, MessageCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import FieldError from '../components/FieldError';
+import ToastAlert from '../components/ToastAlert';
 
 export default function Contact() {
   const { API_URL } = useAuth();
@@ -60,6 +62,7 @@ export default function Contact() {
     setSuccess('');
 
     if (!validateFields()) {
+      setError('Please fix the highlighted errors in the form.');
       return;
     }
 
@@ -98,6 +101,8 @@ export default function Contact() {
 
   return (
     <div className="container animate-fade-in" style={{ paddingBottom: '60px' }}>
+      {error && <ToastAlert type="error" message={error} onClose={() => setError('')} />}
+      {success && <ToastAlert type="success" message={success} onClose={() => setSuccess('')} />}
       
       {/* Title Bar Banner */}
       <div className="glass-panel p-4 p-md-5 mb-5 rounded-4" style={{
@@ -137,72 +142,57 @@ export default function Contact() {
                 
                 {/* Your Name */}
                 <div className="col-md-6">
-                  <label className="form-label fw-semibold text-slate-300 fs-6">Your Name *</label>
+                  <label className="form-label fw-semibold text-slate-300 fs-6">Your Name <span className="text-danger">*</span></label>
                   <input
                     type="text"
-                    className="glass-input w-100 py-2.5 fs-6"
+                    className={`glass-input w-100 py-2.5 fs-6 ${fieldErrors.name ? 'input-error' : ''}`}
                     placeholder="John Doe"
                     value={name}
                     onChange={(e) => {
                       setName(e.target.value);
                       if (fieldErrors.name) setFieldErrors({ ...fieldErrors, name: null });
                     }}
-                    style={{ borderColor: fieldErrors.name ? '#f87171' : undefined }}
                   />
-                  {fieldErrors.name && (
-                    <span className="text-danger mt-1 d-block" style={{ fontSize: '12.5px', color: '#f87171' }}>
-                      {fieldErrors.name}
-                    </span>
-                  )}
+                  <FieldError message={fieldErrors.name} />
                 </div>
 
                 {/* Email Address */}
                 <div className="col-md-6">
-                  <label className="form-label fw-semibold text-slate-300 fs-6">Email Address *</label>
+                  <label className="form-label fw-semibold text-slate-300 fs-6">Email Address <span className="text-danger">*</span></label>
                   <input
                     type="email"
-                    className="glass-input w-100 py-2.5 fs-6"
+                    className={`glass-input w-100 py-2.5 fs-6 ${fieldErrors.email ? 'input-error' : ''}`}
                     placeholder="john@example.com"
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value);
                       if (fieldErrors.email) setFieldErrors({ ...fieldErrors, email: null });
                     }}
-                    style={{ borderColor: fieldErrors.email ? '#f87171' : undefined }}
                   />
-                  {fieldErrors.email && (
-                    <span className="text-danger mt-1 d-block" style={{ fontSize: '12.5px', color: '#f87171' }}>
-                      {fieldErrors.email}
-                    </span>
-                  )}
+                  <FieldError message={fieldErrors.email} />
                 </div>
 
                 {/* Subject */}
                 <div className="col-12">
-                  <label className="form-label fw-semibold text-slate-300 fs-6">Subject *</label>
+                  <label className="form-label fw-semibold text-slate-300 fs-6">Subject <span className="text-danger">*</span></label>
                   <input
                     type="text"
-                    className="glass-input w-100 py-2.5 fs-6"
+                    className={`glass-input w-100 py-2.5 fs-6 ${fieldErrors.subject ? 'input-error' : ''}`}
                     placeholder="How can we help you?"
                     value={subject}
                     onChange={(e) => {
                       setSubject(e.target.value);
                       if (fieldErrors.subject) setFieldErrors({ ...fieldErrors, subject: null });
                     }}
-                    style={{ borderColor: fieldErrors.subject ? '#f87171' : undefined }}
                   />
-                  {fieldErrors.subject && (
-                    <span className="text-danger mt-1 d-block" style={{ fontSize: '12.5px', color: '#f87171' }}>
-                      {fieldErrors.subject}
-                    </span>
-                  )}
+                  <FieldError message={fieldErrors.subject} />
                 </div>
 
                 {/* Message */}
                 <div className="col-12">
-                  <label className="form-label fw-semibold text-slate-300 fs-6">Message *</label>
+                  <label className="form-label fw-semibold text-slate-300 fs-6">Message <span className="text-danger">*</span></label>
                   <textarea
-                    className="glass-input w-100 py-2.5 fs-6"
+                    className={`glass-input w-100 py-2.5 fs-6 ${fieldErrors.message ? 'input-error' : ''}`}
                     rows="5"
                     placeholder="Type your message here..."
                     value={message}
@@ -210,13 +200,8 @@ export default function Contact() {
                       setMessage(e.target.value);
                       if (fieldErrors.message) setFieldErrors({ ...fieldErrors, message: null });
                     }}
-                    style={{ borderColor: fieldErrors.message ? '#f87171' : undefined }}
                   ></textarea>
-                  {fieldErrors.message && (
-                    <span className="text-danger mt-1 d-block" style={{ fontSize: '12.5px', color: '#f87171' }}>
-                      {fieldErrors.message}
-                    </span>
-                  )}
+                  <FieldError message={fieldErrors.message} />
                 </div>
 
                 <div className="col-12 mt-4">

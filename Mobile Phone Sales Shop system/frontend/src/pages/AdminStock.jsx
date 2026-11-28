@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Plus, AlertCircle, RefreshCw } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AdminLayout from '../components/AdminLayout';
+import ToastAlert from '../components/ToastAlert';
+import FieldError from '../components/FieldError';
 
 export default function AdminStock() {
   const { token, loading: authLoading, API_URL } = useAuth();
@@ -33,8 +35,15 @@ export default function AdminStock() {
 
   // States
   const [loadingBatch, setLoadingBatch] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
+  const clearFieldError = (field) => {
+    if (fieldErrors[field]) {
+      setFieldErrors(prev => ({ ...prev, [field]: '' }));
+    }
+  };
 
   const fetchDealers = async () => {
     try {
@@ -104,29 +113,48 @@ export default function AdminStock() {
     setSuccess('');
 
     // Validations
-    if (!brand || !modelName || !color || !ram || !storage || !dealer || !purchaseDate || !costPrice || !sellingPrice || !quantity) {
-      setError('Please fill in all required configurations.');
-      return;
+    const errors = {};
+    if (!brand.trim()) errors.brand = 'Brand name is required.';
+    if (!modelName.trim()) {
+      errors.modelName = 'Model name is required.';
+    } else if (!/^[a-zA-Z0-9\s\/]+$/.test(modelName.trim())) {
+      errors.modelName = 'Model name cannot contain special characters, plus, minus or decimals.';
+    } else if (!/[a-zA-Z]/.test(modelName.trim())) {
+      errors.modelName = 'Model name must contain at least one letter.';
     }
 
-    if (!/^[a-zA-Z0-9\s\/]+$/.test(modelName)) {
-      setError('Model name cannot contain special characters, plus, minus or decimals.');
-      return;
+    if (!color.trim()) {
+      errors.color = 'Color is required.';
+    } else if (!/^[a-zA-Z\s]+$/.test(color.trim())) {
+      errors.color = 'Color name must contain letters and spaces only.';
     }
 
-    if (!/[a-zA-Z]/.test(modelName)) {
-      setError('Model name must contain at least one letter.');
-      return;
+    if (!ram.trim()) errors.ram = 'RAM is required.';
+    if (!storage.trim()) errors.storage = 'Storage is required.';
+    if (!dealer.trim()) errors.dealer = 'Supplier / Dealer is required.';
+    if (!purchaseDate) errors.purchaseDate = 'Purchase date is required.';
+    if (!batchNumber.trim()) errors.batchNumber = 'Batch number is required.';
+
+    const costVal = parseFloat(costPrice);
+    if (costPrice === '' || isNaN(costVal) || costVal <= 0) {
+      errors.costPrice = 'Enter a valid cost price greater than 0.';
     }
 
-    if (!/^[a-zA-Z\s]+$/.test(color)) {
-      setError('Color name must contain letters and spaces only.');
-      return;
+    const sellVal = parseFloat(sellingPrice);
+    if (sellingPrice === '' || isNaN(sellVal) || sellVal <= 0) {
+      errors.sellingPrice = 'Enter a valid selling price greater than 0.';
+    } else if (!isNaN(costVal) && sellVal < costVal) {
+      errors.sellingPrice = 'Selling price cannot be less than cost price.';
     }
 
-    const qty = parseInt(quantity);
-    if (qty <= 0) {
-      setError('Quantity must be greater than zero.');
+    const qty = parseInt(quantity, 10);
+    if (quantity === '' || isNaN(qty) || qty <= 0) {
+      errors.quantity = 'Quantity must be greater than zero.';
+    }
+
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setError('Please fix the highlighted errors in the form.');
       return;
     }
 
@@ -181,7 +209,9 @@ export default function AdminStock() {
   return (
     <AdminLayout>
     <div className="animate-fade-in" style={{ paddingBottom: '60px' }}>
-      
+      {error && <ToastAlert type="error" message={error} onClose={() => setError('')} />}
+      {success && <ToastAlert type="success" message={success} onClose={() => setSuccess('')} />}
+
       <button onClick={() => navigate('/admin')} className="glass-btn glass-btn-secondary" style={{ borderRadius: '20px', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '30px' }}>
         <ArrowLeft size={14} /> Back to Dashboard
       </button>
@@ -192,11 +222,11 @@ export default function AdminStock() {
           Assign incoming stock configuration, log unique serials/IMEIs, and commit to inventory.
         </p>
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <form noValidate onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600' }}>Product Category *</label>
+              <label style={{ fontSize: '13px', fontWeight: '600' }}>Product Category <span className="text-danger">*</span></label>
               <select className="glass-input" value={productCategory} onChange={(e) => setProductCategory(e.target.value)}>
                 <option value="Smartphone">Smartphone</option>
                 <option value="Tablet">Tablet</option>
@@ -204,30 +234,35 @@ export default function AdminStock() {
             </div>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600' }}>Brand Name *</label>
-              <input type="text" placeholder="e.g. Apple, Samsung" className="glass-input" value={brand} onChange={(e) => setBrand(e.target.value)} required />
+              <label style={{ fontSize: '13px', fontWeight: '600' }}>Brand Name <span className="text-danger">*</span></label>
+              <input type="text" placeholder="e.g. Apple, Samsung" className={`glass-input ${fieldErrors.brand ? 'input-error' : ''}`} value={brand} onChange={(e) => { setBrand(e.target.value); clearFieldError('brand'); }} />
+              <FieldError message={fieldErrors.brand} />
             </div>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600' }}>Model Name *</label>
-              <input type="text" placeholder="e.g. iPhone 15 Pro" className="glass-input" value={modelName} onChange={(e) => setModelName(e.target.value)} required />
+              <label style={{ fontSize: '13px', fontWeight: '600' }}>Model Name <span className="text-danger">*</span></label>
+              <input type="text" placeholder="e.g. iPhone 15 Pro" className={`glass-input ${fieldErrors.modelName ? 'input-error' : ''}`} value={modelName} onChange={(e) => { setModelName(e.target.value); clearFieldError('modelName'); }} />
+              <FieldError message={fieldErrors.modelName} />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600' }}>Color *</label>
-              <input type="text" placeholder="e.g. Titanium Gray" className="glass-input" value={color} onChange={(e) => setColor(e.target.value)} required />
+              <label style={{ fontSize: '13px', fontWeight: '600' }}>Color <span className="text-danger">*</span></label>
+              <input type="text" placeholder="e.g. Titanium Gray" className={`glass-input ${fieldErrors.color ? 'input-error' : ''}`} value={color} onChange={(e) => { setColor(e.target.value); clearFieldError('color'); }} />
+              <FieldError message={fieldErrors.color} />
             </div>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '15px' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600' }}>RAM *</label>
-              <input type="text" placeholder="e.g. 8GB" className="glass-input" value={ram} onChange={(e) => setRam(e.target.value)} required />
+              <label style={{ fontSize: '13px', fontWeight: '600' }}>RAM <span className="text-danger">*</span></label>
+              <input type="text" placeholder="e.g. 8GB" className={`glass-input ${fieldErrors.ram ? 'input-error' : ''}`} value={ram} onChange={(e) => { setRam(e.target.value); clearFieldError('ram'); }} />
+              <FieldError message={fieldErrors.ram} />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600' }}>ROM / Storage *</label>
-              <input type="text" placeholder="e.g. 256GB" className="glass-input" value={storage} onChange={(e) => setStorage(e.target.value)} required />
+              <label style={{ fontSize: '13px', fontWeight: '600' }}>ROM / Storage <span className="text-danger">*</span></label>
+              <input type="text" placeholder="e.g. 256GB" className={`glass-input ${fieldErrors.storage ? 'input-error' : ''}`} value={storage} onChange={(e) => { setStorage(e.target.value); clearFieldError('storage'); }} />
+              <FieldError message={fieldErrors.storage} />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <label style={{ fontSize: '13px', fontWeight: '600' }}>Screen Size</label>
@@ -248,38 +283,44 @@ export default function AdminStock() {
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600' }}>Supplier / Dealer *</label>
-              <input type="text" placeholder="e.g. Dialog Axiata" className="glass-input" value={dealer} onChange={(e) => setDealer(e.target.value)} required />
+              <label style={{ fontSize: '13px', fontWeight: '600' }}>Supplier / Dealer <span className="text-danger">*</span></label>
+              <input type="text" placeholder="e.g. Dialog Axiata" className={`glass-input ${fieldErrors.dealer ? 'input-error' : ''}`} value={dealer} onChange={(e) => { setDealer(e.target.value); clearFieldError('dealer'); }} />
+              <FieldError message={fieldErrors.dealer} />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600' }}>Purchase Date *</label>
-              <input type="date" className="glass-input" value={purchaseDate} onChange={(e) => setPurchaseDate(e.target.value)} required />
+              <label style={{ fontSize: '13px', fontWeight: '600' }}>Purchase Date <span className="text-danger">*</span></label>
+              <input type="date" className={`glass-input ${fieldErrors.purchaseDate ? 'input-error' : ''}`} value={purchaseDate} onChange={(e) => { setPurchaseDate(e.target.value); clearFieldError('purchaseDate'); }} />
+              <FieldError message={fieldErrors.purchaseDate} />
             </div>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '15px' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600' }}>Cost Price (Rs.) *</label>
-              <input type="number" step="0.01" className="glass-input" value={costPrice} onChange={(e) => setCostPrice(e.target.value)} required />
+              <label style={{ fontSize: '13px', fontWeight: '600' }}>Cost Price (Rs.) <span className="text-danger">*</span></label>
+              <input type="number" step="0.01" className={`glass-input ${fieldErrors.costPrice ? 'input-error' : ''}`} value={costPrice} onChange={(e) => { setCostPrice(e.target.value); clearFieldError('costPrice'); }} />
+              <FieldError message={fieldErrors.costPrice} />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600' }}>Selling Price (Rs.) *</label>
-              <input type="number" step="0.01" className="glass-input" value={sellingPrice} onChange={(e) => setSellingPrice(e.target.value)} required />
+              <label style={{ fontSize: '13px', fontWeight: '600' }}>Selling Price (Rs.) <span className="text-danger">*</span></label>
+              <input type="number" step="0.01" className={`glass-input ${fieldErrors.sellingPrice ? 'input-error' : ''}`} value={sellingPrice} onChange={(e) => { setSellingPrice(e.target.value); clearFieldError('sellingPrice'); }} />
+              <FieldError message={fieldErrors.sellingPrice} />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600' }}>Batch Quantity *</label>
-              <input type="number" min="1" className="glass-input" value={quantity} onChange={(e) => setQuantity(e.target.value)} required />
+              <label style={{ fontSize: '13px', fontWeight: '600' }}>Batch Quantity <span className="text-danger">*</span></label>
+              <input type="number" className={`glass-input ${fieldErrors.quantity ? 'input-error' : ''}`} value={quantity} onChange={(e) => { setQuantity(e.target.value); clearFieldError('quantity'); }} />
+              <FieldError message={fieldErrors.quantity} />
             </div>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <label style={{ fontSize: '13px', fontWeight: '600' }}>Unique Batch Number *</label>
+            <label style={{ fontSize: '13px', fontWeight: '600' }}>Unique Batch Number <span className="text-danger">*</span></label>
             <div style={{ display: 'flex', gap: '10px' }}>
-              <input type="text" className="glass-input" style={{ flexGrow: 1 }} value={batchNumber} onChange={(e) => setBatchNumber(e.target.value)} required />
+              <input type="text" className={`glass-input ${fieldErrors.batchNumber ? 'input-error' : ''}`} style={{ flexGrow: 1 }} value={batchNumber} onChange={(e) => { setBatchNumber(e.target.value); clearFieldError('batchNumber'); }} />
               <button type="button" onClick={generateBatch} disabled={loadingBatch} className="glass-btn glass-btn-secondary">
                 <RefreshCw size={16} /> Regenerate
               </button>
             </div>
+            <FieldError message={fieldErrors.batchNumber} />
           </div>
 
           {/* Render individual serial / IMEI rows based on quantity */}
@@ -310,8 +351,8 @@ export default function AdminStock() {
             </div>
           )}
 
-          {error && <div style={{ color: 'var(--danger)', fontSize: '13px', background: 'rgba(239,68,68,0.1)', padding: '12px', borderRadius: '8px' }}>{error}</div>}
-          {success && <div style={{ color: 'var(--success)', fontSize: '13px', background: 'rgba(16,185,129,0.1)', padding: '12px', borderRadius: '8px' }}>{success}</div>}
+          {error && <div className="form-status-banner form-status-error"><AlertCircle size={18} style={{ flexShrink: 0 }} /><span>{error}</span></div>}
+          {success && <div className="form-status-banner form-status-success"><span>{success}</span></div>}
 
           <button type="submit" className="glass-btn" style={{ width: '100%', borderRadius: '8px', padding: '15px' }}>
             Commit New Stock Batch

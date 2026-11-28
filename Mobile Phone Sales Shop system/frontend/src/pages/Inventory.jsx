@@ -3,6 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Box, AlertTriangle, Search, ChevronLeft, ChevronRight, RefreshCw, CheckCircle, AlertCircle, X, ShieldAlert, ArrowUpDown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AdminLayout from '../components/AdminLayout';
+import FieldError from '../components/FieldError';
+import ToastAlert from '../components/ToastAlert';
 
 export default function Inventory() {
   const { token, user, loading: authLoading, API_URL } = useAuth();
@@ -27,6 +29,7 @@ export default function Inventory() {
   const [qtyAdjust, setQtyAdjust] = useState('');
   const [movementType, setMovementType] = useState('Correction');
   const [notes, setNotes] = useState('');
+  const [adjustErrors, setAdjustErrors] = useState({});
   const [adjusting, setAdjusting] = useState(false);
 
   const isAdmin = user?.role === 'Admin';
@@ -107,11 +110,26 @@ export default function Inventory() {
     setQtyAdjust('');
     setMovementType('Correction');
     setNotes('');
+    setAdjustErrors({});
   };
 
   const handleStockAdjustment = async (e) => {
     e.preventDefault();
-    if (!selectedVariant || !qtyAdjust) return;
+    if (!selectedVariant) return;
+
+    const errors = {};
+    const parsedQty = parseInt(qtyAdjust, 10);
+    if (qtyAdjust === '' || isNaN(parsedQty) || parsedQty === 0) {
+      errors.qtyAdjust = 'Please enter a non-zero adjustment quantity (e.g. 5 or -2).';
+    }
+    if (!notes.trim()) {
+      errors.notes = 'Reference notes are required.';
+    }
+    setAdjustErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setErrorMsg('Please fix the highlighted errors in the form.');
+      return;
+    }
 
     setErrorMsg('');
     setSuccessMsg('');
@@ -152,6 +170,8 @@ export default function Inventory() {
   return (
     <AdminLayout>
       <div className="container-fluid p-4 animate-fade-in">
+        {errorMsg && <ToastAlert type="error" message={errorMsg} onClose={() => setErrorMsg('')} />}
+        {successMsg && <ToastAlert type="success" message={successMsg} onClose={() => setSuccessMsg('')} />}
         {/* Top Header */}
         <div style={{
           display: 'flex',
@@ -487,26 +507,29 @@ export default function Inventory() {
                 </div>
               </div>
 
-              <form onSubmit={handleStockAdjustment} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <form noValidate onSubmit={handleStockAdjustment} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div>
                   <label style={{ fontSize: '12px', fontWeight: '700', color: 'rgba(255,255,255,0.9)' }}>
-                    Adjustment Quantity (+ / -) *
+                    Adjustment Quantity (+ / -) <span className="text-danger">*</span>
                   </label>
                   <input
                     type="number"
-                    className="glass-input"
+                    className={`glass-input ${adjustErrors.qtyAdjust ? 'input-error' : ''}`}
                     value={qtyAdjust}
-                    onChange={e => setQtyAdjust(e.target.value)}
+                    onChange={e => { setQtyAdjust(e.target.value); setAdjustErrors(prev => ({ ...prev, qtyAdjust: '' })); }}
                     placeholder="e.g. 5 or -2"
-                    required
                     style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', marginTop: '4px' }}
                   />
-                  <small style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Use positive numbers to add stock, negative to decrease stock.</small>
+                  {adjustErrors.qtyAdjust ? (
+                    <FieldError message={adjustErrors.qtyAdjust} />
+                  ) : (
+                    <small style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Use positive numbers to add stock, negative to decrease stock.</small>
+                  )}
                 </div>
 
                 <div>
                   <label style={{ fontSize: '12px', fontWeight: '700', color: 'rgba(255,255,255,0.9)' }}>
-                    Movement Type *
+                    Movement Type <span className="text-danger">*</span>
                   </label>
                   <select
                     className="glass-input"
@@ -523,17 +546,17 @@ export default function Inventory() {
 
                 <div>
                   <label style={{ fontSize: '12px', fontWeight: '700', color: 'rgba(255,255,255,0.9)' }}>
-                    Reference Notes *
+                    Reference Notes <span className="text-danger">*</span>
                   </label>
                   <textarea
-                    className="glass-input"
+                    className={`glass-input ${adjustErrors.notes ? 'input-error' : ''}`}
                     rows="2"
                     value={notes}
-                    onChange={e => setNotes(e.target.value)}
+                    onChange={e => { setNotes(e.target.value); setAdjustErrors(prev => ({ ...prev, notes: '' })); }}
                     placeholder="Reason for manual adjustment..."
-                    required
                     style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', marginTop: '4px' }}
                   />
+                  <FieldError message={adjustErrors.notes} />
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '8px' }}>

@@ -3,6 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Box, Layers, Smartphone, AlertTriangle, QrCode, Search, Filter, PlusCircle, Edit3, Trash2, ChevronLeft, ChevronRight, CheckCircle, AlertCircle, X, Grid } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AdminLayout from '../components/AdminLayout';
+import FieldError from '../components/FieldError';
+import ToastAlert from '../components/ToastAlert';
 
 export default function StockList() {
   const { token, user, loading: authLoading, API_URL } = useAuth();
@@ -29,6 +31,7 @@ export default function StockList() {
   // Modals
   const [selectedImeiBatch, setSelectedImeiBatch] = useState(null); // { batchNumber, productName, imeis }
   const [editingBatch, setEditingBatch] = useState(null); // { id, batchNumber, costPrice, sellingPrice, dealer }
+  const [editErrors, setEditErrors] = useState({});
   const [deletingBatch, setDeletingBatch] = useState(null); // { id, batchNumber, quantity }
 
   const isAdmin = user?.role === 'Admin';
@@ -114,6 +117,28 @@ export default function StockList() {
     e.preventDefault();
     if (!editingBatch) return;
 
+    const errors = {};
+    const costVal = parseFloat(editingBatch.costPrice);
+    const sellVal = parseFloat(editingBatch.sellingPrice);
+
+    if (editingBatch.costPrice === '' || isNaN(costVal) || costVal < 1) {
+      errors.costPrice = 'Cost price must be at least LKR 1.';
+    }
+    if (editingBatch.sellingPrice === '' || isNaN(sellVal) || sellVal < 10000) {
+      errors.sellingPrice = 'Selling price must be at least LKR 10,000.';
+    } else if (!isNaN(costVal) && sellVal < costVal) {
+      errors.sellingPrice = 'Selling price cannot be less than cost price.';
+    }
+    if (!String(editingBatch.dealer || '').trim()) {
+      errors.dealer = 'Dealer / Supplier name is required.';
+    }
+
+    setEditErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setErrorMsg('Please fix the highlighted errors in the form.');
+      return;
+    }
+
     setErrorMsg('');
     setSuccessMsg('');
 
@@ -186,6 +211,8 @@ export default function StockList() {
   return (
     <AdminLayout>
       <div className="container-fluid p-4 animate-fade-in">
+        {errorMsg && <ToastAlert type="error" message={errorMsg} onClose={() => setErrorMsg('')} />}
+        {successMsg && <ToastAlert type="success" message={successMsg} onClose={() => setSuccessMsg('')} />}
         {/* Top Navigation / Header */}
         <div style={{
           display: 'flex',
@@ -634,29 +661,32 @@ export default function StockList() {
                 </button>
               </div>
 
-              <form onSubmit={handleEditSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <form noValidate onSubmit={handleEditSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div>
                   <label style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)' }}>Batch Code</label>
                   <input type="text" className="glass-input" value={editingBatch.batchNumber} readOnly style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', marginTop: '4px', fontFamily: 'monospace', fontWeight: '700', color: '#38bdf8' }} />
                 </div>
 
                 <div>
-                  <label style={{ fontSize: '12px', fontWeight: '700', color: 'rgba(255,255,255,0.9)' }}>Cost Price (Per Unit LKR) *</label>
-                  <input type="number" min="1" step="1" className="glass-input" value={editingBatch.costPrice} onChange={e => setEditingBatch({ ...editingBatch, costPrice: e.target.value })} required style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', marginTop: '4px' }} />
+                  <label style={{ fontSize: '12px', fontWeight: '700', color: 'rgba(255,255,255,0.9)' }}>Cost Price (Per Unit LKR) <span className="text-danger">*</span></label>
+                  <input type="number" className={`glass-input ${editErrors.costPrice ? 'input-error' : ''}`} value={editingBatch.costPrice} onChange={e => { setEditingBatch({ ...editingBatch, costPrice: e.target.value }); setEditErrors(prev => ({ ...prev, costPrice: '' })); }} style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', marginTop: '4px' }} />
+                  <FieldError message={editErrors.costPrice} />
                 </div>
 
                 <div>
-                  <label style={{ fontSize: '12px', fontWeight: '700', color: 'rgba(255,255,255,0.9)' }}>Selling Price (LKR) *</label>
-                  <input type="number" min="10000" step="1" className="glass-input" value={editingBatch.sellingPrice} onChange={e => setEditingBatch({ ...editingBatch, sellingPrice: e.target.value })} required style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', marginTop: '4px' }} />
+                  <label style={{ fontSize: '12px', fontWeight: '700', color: 'rgba(255,255,255,0.9)' }}>Selling Price (LKR) <span className="text-danger">*</span></label>
+                  <input type="number" className={`glass-input ${editErrors.sellingPrice ? 'input-error' : ''}`} value={editingBatch.sellingPrice} onChange={e => { setEditingBatch({ ...editingBatch, sellingPrice: e.target.value }); setEditErrors(prev => ({ ...prev, sellingPrice: '' })); }} style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', marginTop: '4px' }} />
+                  <FieldError message={editErrors.sellingPrice} />
                 </div>
 
                 <div>
-                  <label style={{ fontSize: '12px', fontWeight: '700', color: 'rgba(255,255,255,0.9)' }}>Dealer / Supplier *</label>
-                  <input type="text" className="glass-input" value={editingBatch.dealer} onChange={e => setEditingBatch({ ...editingBatch, dealer: e.target.value })} required style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', marginTop: '4px' }} />
+                  <label style={{ fontSize: '12px', fontWeight: '700', color: 'rgba(255,255,255,0.9)' }}>Dealer / Supplier <span className="text-danger">*</span></label>
+                  <input type="text" className={`glass-input ${editErrors.dealer ? 'input-error' : ''}`} value={editingBatch.dealer} onChange={e => { setEditingBatch({ ...editingBatch, dealer: e.target.value }); setEditErrors(prev => ({ ...prev, dealer: '' })); }} style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', marginTop: '4px' }} />
+                  <FieldError message={editErrors.dealer} />
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '12px' }}>
-                  <button type="button" onClick={() => setEditingBatch(null)} className="glass-btn-secondary" style={{ borderRadius: '10px', padding: '8px 16px', fontSize: '13px' }}>
+                  <button type="button" onClick={() => { setEditingBatch(null); setEditErrors({}); }} className="glass-btn-secondary" style={{ borderRadius: '10px', padding: '8px 16px', fontSize: '13px' }}>
                     Cancel
                   </button>
                   <button type="submit" className="glass-btn" style={{ borderRadius: '10px', padding: '8px 20px', fontSize: '13px', fontWeight: '700' }}>

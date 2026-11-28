@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import AdminLayout from '../components/AdminLayout';
 import ConfirmModal from '../components/ConfirmModal';
 import ToastAlert from '../components/ToastAlert';
+import FieldError from '../components/FieldError';
 
 export default function AdminProducts() {
   const navigate = useNavigate();
@@ -41,6 +42,7 @@ export default function AdminProducts() {
   const [editingBrand, setEditingBrand] = useState(null);
 
   // Error/Success Notification
+  const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
@@ -158,13 +160,19 @@ export default function AdminProducts() {
     setError('');
     setSuccess('');
 
-    if (!productName || !brandName || !modelNumber || !categoryId) {
-      setError('Product title, brand name, model number, and category are required.');
-      return;
+    const errors = {};
+    if (!productName.trim()) errors.productName = 'Product name is required.';
+    if (!brandName.trim()) errors.brandName = 'Brand name is required.';
+    if (!categoryId) errors.categoryId = 'Please select a category.';
+    if (!modelNumber.trim()) {
+      errors.modelNumber = 'Model number is required.';
+    } else if (!/^[a-zA-Z0-9\s\/]+$/.test(modelNumber.trim())) {
+      errors.modelNumber = 'Model number cannot contain special characters, plus, minus, or decimals.';
     }
 
-    if (!/^[a-zA-Z0-9\s\/]+$/.test(modelNumber)) {
-      setError('Model number cannot contain special characters, plus, minus or decimals.');
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setError('Please fix the highlighted errors in the form.');
       return;
     }
 
@@ -248,9 +256,11 @@ export default function AdminProducts() {
   const handleCategoryAdd = async (e) => {
     e.preventDefault();
     if (!categoryAddName.trim()) {
-      setError('Category name is required.');
+      setFieldErrors({ categoryAddName: 'Category name is required.' });
+      setError('Please fix the highlighted errors in the form.');
       return;
     }
+    setFieldErrors({});
     setError('');
     setSuccess('');
     try {
@@ -277,7 +287,13 @@ export default function AdminProducts() {
 
   const handleCategoryUpdate = async (e) => {
     e.preventDefault();
-    if (!editingCategory || !editingCategory.CategoryName.trim()) return;
+    if (!editingCategory) return;
+    if (!editingCategory.CategoryName.trim()) {
+      setFieldErrors({ editingCategoryName: 'Category name is required.' });
+      setError('Please fix the highlighted errors in the form.');
+      return;
+    }
+    setFieldErrors({});
     setError('');
     setSuccess('');
     try {
@@ -332,9 +348,11 @@ export default function AdminProducts() {
   const handleBrandAdd = async (e) => {
     e.preventDefault();
     if (!brandAddName.trim()) {
-      setError('Brand name is required.');
+      setFieldErrors({ brandAddName: 'Brand name is required.' });
+      setError('Please fix the highlighted errors in the form.');
       return;
     }
+    setFieldErrors({});
     setError('');
     setSuccess('');
     try {
@@ -361,7 +379,13 @@ export default function AdminProducts() {
 
   const handleBrandUpdate = async (e) => {
     e.preventDefault();
-    if (!editingBrand || !editingBrand.BrandName.trim()) return;
+    if (!editingBrand) return;
+    if (!editingBrand.BrandName.trim()) {
+      setFieldErrors({ editingBrandName: 'Brand name is required.' });
+      setError('Please fix the highlighted errors in the form.');
+      return;
+    }
+    setFieldErrors({});
     setError('');
     setSuccess('');
     try {
@@ -536,54 +560,55 @@ export default function AdminProducts() {
                 </button>
               </div>
 
-              <form onSubmit={handleProductSubmit} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
+              <form noValidate onSubmit={handleProductSubmit} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
                 <div>
-                  <label className="glass-label">Product Name *</label>
+                  <label className="glass-label">Product Name <span className="text-danger">*</span></label>
                   <input
                     type="text"
-                    required
                     value={productName}
-                    onChange={e => setProductName(e.target.value)}
-                    className="glass-input"
+                    onChange={e => { setProductName(e.target.value); setFieldErrors(prev => ({ ...prev, productName: '' })); }}
+                    className={`glass-input ${fieldErrors.productName ? 'input-error' : ''}`}
                     placeholder="e.g. Galaxy S24 Ultra"
                   />
+                  <FieldError message={fieldErrors.productName} />
                 </div>
 
                 <div>
-                  <label className="glass-label">Brand Name *</label>
+                  <label className="glass-label">Brand Name <span className="text-danger">*</span></label>
                   <input
                     type="text"
-                    required
                     value={brandName}
-                    onChange={e => setBrandName(e.target.value)}
-                    className="glass-input"
+                    onChange={e => { setBrandName(e.target.value); setFieldErrors(prev => ({ ...prev, brandName: '' })); }}
+                    className={`glass-input ${fieldErrors.brandName ? 'input-error' : ''}`}
                     placeholder="e.g. Samsung"
                   />
+                  <FieldError message={fieldErrors.brandName} />
                 </div>
 
                 <div>
-                  <label className="glass-label">Category *</label>
+                  <label className="glass-label">Category <span className="text-danger">*</span></label>
                   <select
                     value={categoryId}
-                    onChange={e => setCategoryId(e.target.value)}
-                    className="glass-input"
+                    onChange={e => { setCategoryId(e.target.value); setFieldErrors(prev => ({ ...prev, categoryId: '' })); }}
+                    className={`glass-input ${fieldErrors.categoryId ? 'input-error' : ''}`}
                   >
                     {categories.map(c => (
                       <option key={c.ID} value={c.ID}>{c.CategoryName}</option>
                     ))}
                   </select>
+                  <FieldError message={fieldErrors.categoryId} />
                 </div>
 
                 <div>
-                  <label className="glass-label">Model Number *</label>
+                  <label className="glass-label">Model Number <span className="text-danger">*</span></label>
                   <input
                     type="text"
-                    required
                     value={modelNumber}
-                    onChange={e => setModelNumber(e.target.value)}
-                    className="glass-input"
+                    onChange={e => { setModelNumber(e.target.value); setFieldErrors(prev => ({ ...prev, modelNumber: '' })); }}
+                    className={`glass-input ${fieldErrors.modelNumber ? 'input-error' : ''}`}
                     placeholder="e.g. SM-S928B"
                   />
+                  <FieldError message={fieldErrors.modelNumber} />
                 </div>
 
                 <div>
@@ -720,16 +745,16 @@ export default function AdminProducts() {
             </h3>
 
             {editingCategory ? (
-              <form onSubmit={handleCategoryUpdate} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <form noValidate onSubmit={handleCategoryUpdate} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div>
-                  <label className="glass-label">Category Name</label>
+                  <label className="glass-label">Category Name <span className="text-danger">*</span></label>
                   <input
                     type="text"
-                    required
                     value={editingCategory.CategoryName}
-                    onChange={e => setEditingCategory({ ...editingCategory, CategoryName: e.target.value })}
-                    className="glass-input"
+                    onChange={e => { setEditingCategory({ ...editingCategory, CategoryName: e.target.value }); setFieldErrors(prev => ({ ...prev, editingCategoryName: '' })); }}
+                    className={`glass-input ${fieldErrors.editingCategoryName ? 'input-error' : ''}`}
                   />
+                  <FieldError message={fieldErrors.editingCategoryName} />
                 </div>
 
                 <div>
@@ -746,21 +771,21 @@ export default function AdminProducts() {
 
                 <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
                   <button type="submit" className="glass-btn" style={{ borderRadius: '8px' }}>Update Category</button>
-                  <button type="button" onClick={() => setEditingCategory(null)} className="glass-btn glass-btn-secondary" style={{ borderRadius: '8px' }}>Cancel</button>
+                  <button type="button" onClick={() => { setEditingCategory(null); setFieldErrors({}); }} className="glass-btn glass-btn-secondary" style={{ borderRadius: '8px' }}>Cancel</button>
                 </div>
               </form>
             ) : (
-              <form onSubmit={handleCategoryAdd} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <form noValidate onSubmit={handleCategoryAdd} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div>
-                  <label className="glass-label">Category Name</label>
+                  <label className="glass-label">Category Name <span className="text-danger">*</span></label>
                   <input
                     type="text"
-                    required
                     placeholder="e.g. Smartphones, Accessories"
                     value={categoryAddName}
-                    onChange={e => setCategoryAddName(e.target.value)}
-                    className="glass-input"
+                    onChange={e => { setCategoryAddName(e.target.value); setFieldErrors(prev => ({ ...prev, categoryAddName: '' })); }}
+                    className={`glass-input ${fieldErrors.categoryAddName ? 'input-error' : ''}`}
                   />
+                  <FieldError message={fieldErrors.categoryAddName} />
                 </div>
 
                 <div>
@@ -825,16 +850,16 @@ export default function AdminProducts() {
             </h3>
 
             {editingBrand ? (
-              <form onSubmit={handleBrandUpdate} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <form noValidate onSubmit={handleBrandUpdate} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div>
-                  <label className="glass-label">Brand Name</label>
+                  <label className="glass-label">Brand Name <span className="text-danger">*</span></label>
                   <input
                     type="text"
-                    required
                     value={editingBrand.BrandName}
-                    onChange={e => setEditingBrand({ ...editingBrand, BrandName: e.target.value })}
-                    className="glass-input"
+                    onChange={e => { setEditingBrand({ ...editingBrand, BrandName: e.target.value }); setFieldErrors(prev => ({ ...prev, editingBrandName: '' })); }}
+                    className={`glass-input ${fieldErrors.editingBrandName ? 'input-error' : ''}`}
                   />
+                  <FieldError message={fieldErrors.editingBrandName} />
                 </div>
 
                 <div>
@@ -851,21 +876,21 @@ export default function AdminProducts() {
 
                 <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
                   <button type="submit" className="glass-btn" style={{ borderRadius: '8px' }}>Update Brand</button>
-                  <button type="button" onClick={() => setEditingBrand(null)} className="glass-btn glass-btn-secondary" style={{ borderRadius: '8px' }}>Cancel</button>
+                  <button type="button" onClick={() => { setEditingBrand(null); setFieldErrors({}); }} className="glass-btn glass-btn-secondary" style={{ borderRadius: '8px' }}>Cancel</button>
                 </div>
               </form>
             ) : (
-              <form onSubmit={handleBrandAdd} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <form noValidate onSubmit={handleBrandAdd} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div>
-                  <label className="glass-label">Brand Name</label>
+                  <label className="glass-label">Brand Name <span className="text-danger">*</span></label>
                   <input
                     type="text"
-                    required
                     placeholder="e.g. Apple, Samsung, Google"
                     value={brandAddName}
-                    onChange={e => setBrandAddName(e.target.value)}
-                    className="glass-input"
+                    onChange={e => { setBrandAddName(e.target.value); setFieldErrors(prev => ({ ...prev, brandAddName: '' })); }}
+                    className={`glass-input ${fieldErrors.brandAddName ? 'input-error' : ''}`}
                   />
+                  <FieldError message={fieldErrors.brandAddName} />
                 </div>
 
                 <div>

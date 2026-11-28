@@ -169,6 +169,81 @@ body {
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25) !important;
 }
 
+/* Unified Professional Form Validation Styles */
+.glass-input.input-error,
+.custom-glass-input.input-error,
+.glass-input.border-danger,
+.custom-glass-input.border-danger {
+  border-color: #ef4444 !important;
+  background: rgba(239, 68, 68, 0.08) !important;
+}
+
+.glass-input.input-error:focus,
+.custom-glass-input.input-error:focus,
+.glass-input.border-danger:focus,
+.custom-glass-input.border-danger:focus {
+  border-color: #f87171 !important;
+  background: rgba(15, 23, 42, 0.9) !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25) !important;
+}
+
+.field-error-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 6px;
+  color: #f87171;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.form-status-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.form-status-error {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #f87171;
+}
+
+.form-status-success {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #4ade80;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 6px;
+  transition: var(--transition);
+}
+
+.password-toggle-btn:hover {
+  color: #f8fafc;
+}
+
 /* Custom High-Contrast Dropdown Chevron Arrow for Dark Mode */
 select.glass-input,
 select.custom-glass-input,
@@ -237,6 +312,16 @@ select option {
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
+}
+
+@keyframes backdropFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes toastPopIn {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 .animate-fade-in {

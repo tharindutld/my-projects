@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import AdminLayout from '../components/AdminLayout';
 import ConfirmModal from '../components/ConfirmModal';
 import ToastAlert from '../components/ToastAlert';
+import FieldError from '../components/FieldError';
 
 export default function AdminPricing() {
   const { token, loading: authLoading, API_URL } = useAuth();
@@ -28,6 +29,8 @@ export default function AdminPricing() {
   const [bulkEndDate, setBulkEndDate] = useState('');
 
   // Status indicators & Confirm modal
+  const [indErrors, setIndErrors] = useState({});
+  const [bulkErrors, setBulkErrors] = useState({});
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [confirmModal, setConfirmModal] = useState({
@@ -76,20 +79,28 @@ export default function AdminPricing() {
     setError('');
     setSuccess('');
 
+    const errors = {};
+    if (!selectedProductId) {
+      errors.selectedProductId = 'Please select a catalog item.';
+    }
+
     const discountVal = parseFloat(percent);
-    if (isNaN(discountVal) || discountVal < 0 || discountVal > 99) {
-      setError('Discount percent must be a positive number less than 100.');
-      return;
+    if (percent === '' || isNaN(discountVal) || discountVal < 0 || discountVal > 99) {
+      errors.percent = 'Discount percent must be a number between 0 and 99.';
     }
 
     const todayStr = new Date().toISOString().slice(0, 10);
     if (startDate && startDate < todayStr) {
-      setError('Start Date cannot be in the past.');
-      return;
+      errors.startDate = 'Start Date cannot be in the past.';
     }
 
     if (startDate && endDate && endDate < startDate) {
-      setError('End Date cannot occur before the Start Date.');
+      errors.endDate = 'End Date cannot occur before the Start Date.';
+    }
+
+    setIndErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setError('Please fix the highlighted errors in the form.');
       return;
     }
 
@@ -128,20 +139,28 @@ export default function AdminPricing() {
     setError('');
     setSuccess('');
 
+    const errors = {};
+    if (!selectedCategoryId) {
+      errors.selectedCategoryId = 'Please select a category.';
+    }
+
     const discountVal = parseFloat(bulkPercent);
-    if (isNaN(discountVal) || discountVal < 0 || discountVal > 99) {
-      setError('Bulk discount percent must be a positive number less than 100.');
-      return;
+    if (bulkPercent === '' || isNaN(discountVal) || discountVal < 0 || discountVal > 99) {
+      errors.bulkPercent = 'Bulk discount percent must be a number between 0 and 99.';
     }
 
     const todayStr = new Date().toISOString().slice(0, 10);
     if (bulkStartDate && bulkStartDate < todayStr) {
-      setError('Bulk Start Date cannot be in the past.');
-      return;
+      errors.bulkStartDate = 'Start Date cannot be in the past.';
     }
 
     if (bulkStartDate && bulkEndDate && bulkEndDate < bulkStartDate) {
-      setError('Bulk End Date cannot occur before the Start Date.');
+      errors.bulkEndDate = 'End Date cannot occur before the Start Date.';
+    }
+
+    setBulkErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setError('Please fix the highlighted errors in the form.');
       return;
     }
 
@@ -243,31 +262,35 @@ export default function AdminPricing() {
             <Flame className="text-accent" size={22} /> Individual Product Discount
           </h2>
 
-          <form onSubmit={handleApplyIndividual} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+          <form noValidate onSubmit={handleApplyIndividual} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600' }}>Select Catalog Item *</label>
-              <select className="glass-input" value={selectedProductId} onChange={(e) => setSelectedProductId(e.target.value)} required>
+              <label style={{ fontSize: '13px', fontWeight: '600' }}>Select Catalog Item <span className="text-danger">*</span></label>
+              <select className={`glass-input ${indErrors.selectedProductId ? 'input-error' : ''}`} value={selectedProductId} onChange={(e) => { setSelectedProductId(e.target.value); setIndErrors(prev => ({ ...prev, selectedProductId: '' })); }}>
                 {products.map(p => (
                   <option key={p.ID} value={p.ID}>
                     {p.ProductName} ({p.BrandName}) - Current: {p.discountActive ? `${p.DiscountPercent}% OFF` : 'No Promo'}
                   </option>
                 ))}
               </select>
+              <FieldError message={indErrors.selectedProductId} />
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600' }}>Discount Percentage (% OFF) *</label>
-              <input type="number" placeholder="e.g. 15" className="glass-input" value={percent} onChange={(e) => setPercent(e.target.value)} required />
+              <label style={{ fontSize: '13px', fontWeight: '600' }}>Discount Percentage (% OFF) <span className="text-danger">*</span></label>
+              <input type="number" placeholder="e.g. 15" className={`glass-input ${indErrors.percent ? 'input-error' : ''}`} value={percent} onChange={(e) => { setPercent(e.target.value); setIndErrors(prev => ({ ...prev, percent: '' })); }} />
+              <FieldError message={indErrors.percent} />
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <label style={{ fontSize: '13px', fontWeight: '600' }}>Start Date</label>
-                <input type="date" className="glass-input" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+                <input type="date" className={`glass-input ${indErrors.startDate ? 'input-error' : ''}`} value={startDate} onChange={(e) => { setStartDate(e.target.value); setIndErrors(prev => ({ ...prev, startDate: '' })); }} />
+                <FieldError message={indErrors.startDate} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <label style={{ fontSize: '13px', fontWeight: '600' }}>End Date</label>
-                <input type="date" className="glass-input" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+                <input type="date" className={`glass-input ${indErrors.endDate ? 'input-error' : ''}`} value={endDate} onChange={(e) => { setEndDate(e.target.value); setIndErrors(prev => ({ ...prev, endDate: '' })); }} />
+                <FieldError message={indErrors.endDate} />
               </div>
             </div>
 
@@ -283,29 +306,33 @@ export default function AdminPricing() {
             <Layers className="text-secondary" size={22} /> Bulk Category Discount
           </h2>
 
-          <form onSubmit={handleApplyBulk} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+          <form noValidate onSubmit={handleApplyBulk} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600' }}>Select Category *</label>
-              <select className="glass-input" value={selectedCategoryId} onChange={(e) => setSelectedCategoryId(e.target.value)} required>
+              <label style={{ fontSize: '13px', fontWeight: '600' }}>Select Category <span className="text-danger">*</span></label>
+              <select className={`glass-input ${bulkErrors.selectedCategoryId ? 'input-error' : ''}`} value={selectedCategoryId} onChange={(e) => { setSelectedCategoryId(e.target.value); setBulkErrors(prev => ({ ...prev, selectedCategoryId: '' })); }}>
                 {categories.map(c => (
                   <option key={c.ID} value={c.ID}>{c.CategoryName}</option>
                 ))}
               </select>
+              <FieldError message={bulkErrors.selectedCategoryId} />
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600' }}>Discount Percentage (% OFF) *</label>
-              <input type="number" placeholder="e.g. 10" className="glass-input" value={bulkPercent} onChange={(e) => setBulkPercent(e.target.value)} required />
+              <label style={{ fontSize: '13px', fontWeight: '600' }}>Discount Percentage (% OFF) <span className="text-danger">*</span></label>
+              <input type="number" placeholder="e.g. 10" className={`glass-input ${bulkErrors.bulkPercent ? 'input-error' : ''}`} value={bulkPercent} onChange={(e) => { setBulkPercent(e.target.value); setBulkErrors(prev => ({ ...prev, bulkPercent: '' })); }} />
+              <FieldError message={bulkErrors.bulkPercent} />
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <label style={{ fontSize: '13px', fontWeight: '600' }}>Start Date</label>
-                <input type="date" className="glass-input" value={bulkStartDate} onChange={(e) => setBulkStartDate(e.target.value)} />
+                <input type="date" className={`glass-input ${bulkErrors.bulkStartDate ? 'input-error' : ''}`} value={bulkStartDate} onChange={(e) => { setBulkStartDate(e.target.value); setBulkErrors(prev => ({ ...prev, bulkStartDate: '' })); }} />
+                <FieldError message={bulkErrors.bulkStartDate} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <label style={{ fontSize: '13px', fontWeight: '600' }}>End Date</label>
-                <input type="date" className="glass-input" value={bulkEndDate} onChange={(e) => setBulkEndDate(e.target.value)} />
+                <input type="date" className={`glass-input ${bulkErrors.bulkEndDate ? 'input-error' : ''}`} value={bulkEndDate} onChange={(e) => { setBulkEndDate(e.target.value); setBulkErrors(prev => ({ ...prev, bulkEndDate: '' })); }} />
+                <FieldError message={bulkErrors.bulkEndDate} />
               </div>
             </div>
 

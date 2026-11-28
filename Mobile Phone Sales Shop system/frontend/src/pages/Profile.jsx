@@ -6,6 +6,7 @@ import {
   Save, AlertCircle
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import FieldError from '../components/FieldError';
 import './Profile.css';
 
 export default function Profile() {
@@ -530,20 +531,14 @@ export default function Profile() {
                   <label className="form-label fw-semibold small text-slate-200">First Name <span className="text-danger">*</span></label>
                   <input
                     type="text"
-                    className="glass-input w-100"
+                    className={`glass-input w-100 ${personalErrors.firstname ? 'input-error' : ''}`}
                     value={personalData.firstname}
                     onChange={(e) => {
                       setPersonalData({ ...personalData, firstname: e.target.value });
                       if (personalErrors.firstname) setPersonalErrors({ ...personalErrors, firstname: null });
                     }}
-                    style={{ borderColor: personalErrors.firstname ? '#f87171' : undefined }}
-                    required
                   />
-                  {personalErrors.firstname && (
-                    <span className="text-danger mt-1 d-block" style={{ fontSize: '12.5px', color: '#f87171' }}>
-                      {personalErrors.firstname}
-                    </span>
-                  )}
+                  <FieldError message={personalErrors.firstname} />
                 </div>
 
                 {/* Last Name */}
@@ -551,20 +546,14 @@ export default function Profile() {
                   <label className="form-label fw-semibold small text-slate-200">Last Name <span className="text-danger">*</span></label>
                   <input
                     type="text"
-                    className="glass-input w-100"
+                    className={`glass-input w-100 ${personalErrors.lastname ? 'input-error' : ''}`}
                     value={personalData.lastname}
                     onChange={(e) => {
                       setPersonalData({ ...personalData, lastname: e.target.value });
                       if (personalErrors.lastname) setPersonalErrors({ ...personalErrors, lastname: null });
                     }}
-                    style={{ borderColor: personalErrors.lastname ? '#f87171' : undefined }}
-                    required
                   />
-                  {personalErrors.lastname && (
-                    <span className="text-danger mt-1 d-block" style={{ fontSize: '12.5px', color: '#f87171' }}>
-                      {personalErrors.lastname}
-                    </span>
-                  )}
+                  <FieldError message={personalErrors.lastname} />
                 </div>
 
                 {/* Mobile Number */}
@@ -572,7 +561,7 @@ export default function Profile() {
                   <label className="form-label fw-semibold small text-slate-200">Mobile Number <span className="text-danger">*</span></label>
                   <input
                     type="text"
-                    className="glass-input w-100"
+                    className={`glass-input w-100 ${personalErrors.mobilenumber ? 'input-error' : ''}`}
                     placeholder="07XXXXXXXX"
                     maxLength={10}
                     value={personalData.mobilenumber}
@@ -580,13 +569,9 @@ export default function Profile() {
                       setPersonalData({ ...personalData, mobilenumber: e.target.value.replace(/[^0-9]/g, '') });
                       if (personalErrors.mobilenumber) setPersonalErrors({ ...personalErrors, mobilenumber: null });
                     }}
-                    style={{ borderColor: personalErrors.mobilenumber ? '#f87171' : undefined }}
-                    required
                   />
                   {personalErrors.mobilenumber ? (
-                    <span className="text-danger mt-1 d-block" style={{ fontSize: '12.5px', color: '#f87171' }}>
-                      {personalErrors.mobilenumber}
-                    </span>
+                    <FieldError message={personalErrors.mobilenumber} />
                   ) : (
                     <span className="extra-small text-slate-400 d-block mt-1">Exactly 10 digits starting with 0 (e.g. 0719108628)</span>
                   )}
@@ -599,7 +584,6 @@ export default function Profile() {
                     className="glass-input w-100"
                     value={personalData.gender}
                     onChange={(e) => setPersonalData({ ...personalData, gender: e.target.value })}
-                    required
                   >
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
@@ -612,20 +596,16 @@ export default function Profile() {
                   <label className="form-label fw-semibold small text-slate-200">Birth Date <span className="text-danger">*</span></label>
                   <input
                     type="date"
-                    className="glass-input w-100"
+                    className={`glass-input w-100 ${personalErrors.birthdate ? 'input-error' : ''}`}
                     max={getMaxBirthdate()}
                     value={personalData.birthdate}
                     onChange={(e) => {
                       setPersonalData({ ...personalData, birthdate: e.target.value });
                       if (personalErrors.birthdate) setPersonalErrors({ ...personalErrors, birthdate: null });
                     }}
-                    style={{ borderColor: personalErrors.birthdate ? '#f87171' : undefined }}
-                    required
                   />
                   {personalErrors.birthdate ? (
-                    <span className="text-danger mt-1 d-block" style={{ fontSize: '12.5px', color: '#f87171' }}>
-                      {personalErrors.birthdate}
-                    </span>
+                    <FieldError message={personalErrors.birthdate} />
                   ) : (
                     <span className="extra-small text-slate-400 d-block mt-1">You must be at least 12 years old</span>
                   )}
@@ -636,20 +616,14 @@ export default function Profile() {
                   <label className="form-label fw-semibold small text-slate-200">Email Address <span className="text-danger">*</span></label>
                   <input
                     type="email"
-                    className="glass-input w-100"
+                    className={`glass-input w-100 ${personalErrors.email ? 'input-error' : ''}`}
                     value={personalData.email}
                     onChange={(e) => {
                       setPersonalData({ ...personalData, email: e.target.value });
                       if (personalErrors.email) setPersonalErrors({ ...personalErrors, email: null });
                     }}
-                    style={{ borderColor: personalErrors.email ? '#f87171' : undefined }}
-                    required
                   />
-                  {personalErrors.email && (
-                    <span className="text-danger mt-1 d-block" style={{ fontSize: '12.5px', color: '#f87171' }}>
-                      {personalErrors.email}
-                    </span>
-                  )}
+                  <FieldError message={personalErrors.email} />
                 </div>
               </div>
 
@@ -724,7 +698,7 @@ export default function Profile() {
                   <label className="form-label fw-semibold small text-slate-200">Mobile Phone <span className="text-danger">*</span></label>
                   <input
                     type="text"
-                    className="glass-input w-100"
+                    className={`glass-input w-100 ${addressErrors.addr_mobile ? 'input-error' : ''}`}
                     placeholder="07XXXXXXXX"
                     maxLength={10}
                     value={addressData.addr_mobile}
@@ -732,13 +706,9 @@ export default function Profile() {
                       setAddressData({ ...addressData, addr_mobile: e.target.value.replace(/[^0-9]/g, '') });
                       if (addressErrors.addr_mobile) setAddressErrors({ ...addressErrors, addr_mobile: null });
                     }}
-                    style={{ borderColor: addressErrors.addr_mobile ? '#f87171' : undefined }}
-                    required
                   />
                   {addressErrors.addr_mobile ? (
-                    <span className="text-danger mt-1 d-block" style={{ fontSize: '12.5px', color: '#f87171' }}>
-                      {addressErrors.addr_mobile}
-                    </span>
+                    <FieldError message={addressErrors.addr_mobile} />
                   ) : (
                     <span className="extra-small text-slate-400 d-block mt-1">Recipient phone number (10 digits starting with 0)</span>
                   )}
@@ -749,21 +719,15 @@ export default function Profile() {
                   <label className="form-label fw-semibold small text-slate-200">Street Address <span className="text-danger">*</span></label>
                   <input
                     type="text"
-                    className="glass-input w-100"
+                    className={`glass-input w-100 ${addressErrors.street_address ? 'input-error' : ''}`}
                     placeholder="House No, Street Name, Locality"
                     value={addressData.street_address}
                     onChange={(e) => {
                       setAddressData({ ...addressData, street_address: e.target.value });
                       if (addressErrors.street_address) setAddressErrors({ ...addressErrors, street_address: null });
                     }}
-                    style={{ borderColor: addressErrors.street_address ? '#f87171' : undefined }}
-                    required
                   />
-                  {addressErrors.street_address && (
-                    <span className="text-danger mt-1 d-block" style={{ fontSize: '12.5px', color: '#f87171' }}>
-                      {addressErrors.street_address}
-                    </span>
-                  )}
+                  <FieldError message={addressErrors.street_address} />
                 </div>
 
                 {/* City */}
@@ -771,44 +735,32 @@ export default function Profile() {
                   <label className="form-label fw-semibold small text-slate-200">City <span className="text-danger">*</span></label>
                   <input
                     type="text"
-                    className="glass-input w-100"
+                    className={`glass-input w-100 ${addressErrors.city ? 'input-error' : ''}`}
                     value={addressData.city}
                     onChange={(e) => {
                       setAddressData({ ...addressData, city: e.target.value });
                       if (addressErrors.city) setAddressErrors({ ...addressErrors, city: null });
                     }}
-                    style={{ borderColor: addressErrors.city ? '#f87171' : undefined }}
-                    required
                   />
-                  {addressErrors.city && (
-                    <span className="text-danger mt-1 d-block" style={{ fontSize: '12.5px', color: '#f87171' }}>
-                      {addressErrors.city}
-                    </span>
-                  )}
+                  <FieldError message={addressErrors.city} />
                 </div>
 
                 {/* District */}
                 <div className="col-md-4">
                   <label className="form-label fw-semibold small text-slate-200">District <span className="text-danger">*</span></label>
                   <select
-                    className="glass-input w-100"
+                    className={`glass-input w-100 ${addressErrors.district ? 'input-error' : ''}`}
                     value={addressData.district}
                     onChange={(e) => {
                       setAddressData({ ...addressData, district: e.target.value });
                       if (addressErrors.district) setAddressErrors({ ...addressErrors, district: null });
                     }}
-                    style={{ borderColor: addressErrors.district ? '#f87171' : undefined }}
-                    required
                   >
                     {sriLankaDistricts.map((d) => (
                       <option key={d} value={d}>{d}</option>
                     ))}
                   </select>
-                  {addressErrors.district && (
-                    <span className="text-danger mt-1 d-block" style={{ fontSize: '12.5px', color: '#f87171' }}>
-                      {addressErrors.district}
-                    </span>
-                  )}
+                  <FieldError message={addressErrors.district} />
                 </div>
 
                 {/* Postal Code */}
@@ -816,7 +768,7 @@ export default function Profile() {
                   <label className="form-label fw-semibold small text-slate-200">Postal Code <span className="text-danger">*</span></label>
                   <input
                     type="text"
-                    className="glass-input w-100"
+                    className={`glass-input w-100 ${addressErrors.postal_code ? 'input-error' : ''}`}
                     placeholder="60300"
                     maxLength={5}
                     value={addressData.postal_code}
@@ -824,14 +776,8 @@ export default function Profile() {
                       setAddressData({ ...addressData, postal_code: e.target.value.replace(/[^0-9]/g, '') });
                       if (addressErrors.postal_code) setAddressErrors({ ...addressErrors, postal_code: null });
                     }}
-                    style={{ borderColor: addressErrors.postal_code ? '#f87171' : undefined }}
-                    required
                   />
-                  {addressErrors.postal_code && (
-                    <span className="text-danger mt-1 d-block" style={{ fontSize: '12.5px', color: '#f87171' }}>
-                      {addressErrors.postal_code}
-                    </span>
-                  )}
+                  <FieldError message={addressErrors.postal_code} />
                 </div>
               </div>
 
@@ -902,14 +848,12 @@ export default function Profile() {
                     <div className="input-password-wrapper">
                       <input
                         type={showCurrentPw ? 'text' : 'password'}
-                        className="glass-input w-100"
+                        className={`glass-input w-100 ${passwordErrors.current_password ? 'input-error' : ''}`}
                         value={passwordData.current_password}
                         onChange={(e) => {
                           setPasswordData({ ...passwordData, current_password: e.target.value });
                           if (passwordErrors.current_password) setPasswordErrors({ ...passwordErrors, current_password: null });
                         }}
-                        style={{ borderColor: passwordErrors.current_password ? '#f87171' : undefined }}
-                        required
                       />
                       <button
                         type="button"
@@ -919,11 +863,7 @@ export default function Profile() {
                         {showCurrentPw ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>
                     </div>
-                    {passwordErrors.current_password && (
-                      <span className="text-danger mt-1 d-block" style={{ fontSize: '12.5px', color: '#f87171' }}>
-                        {passwordErrors.current_password}
-                      </span>
-                    )}
+                    <FieldError message={passwordErrors.current_password} />
                   </div>
 
                   {/* New Password */}
@@ -932,15 +872,13 @@ export default function Profile() {
                     <div className="input-password-wrapper">
                       <input
                         type={showNewPw ? 'text' : 'password'}
-                        className="glass-input w-100"
+                        className={`glass-input w-100 ${passwordErrors.new_password ? 'input-error' : ''}`}
                         placeholder="At least 8 characters"
                         value={passwordData.new_password}
                         onChange={(e) => {
                           setPasswordData({ ...passwordData, new_password: e.target.value });
                           if (passwordErrors.new_password) setPasswordErrors({ ...passwordErrors, new_password: null });
                         }}
-                        style={{ borderColor: passwordErrors.new_password ? '#f87171' : undefined }}
-                        required
                       />
                       <button
                         type="button"
@@ -950,11 +888,7 @@ export default function Profile() {
                         {showNewPw ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>
                     </div>
-                    {passwordErrors.new_password && (
-                      <span className="text-danger mt-1 d-block" style={{ fontSize: '12.5px', color: '#f87171' }}>
-                        {passwordErrors.new_password}
-                      </span>
-                    )}
+                    <FieldError message={passwordErrors.new_password} />
                   </div>
 
                   {/* Confirm New Password */}
@@ -963,14 +897,12 @@ export default function Profile() {
                     <div className="input-password-wrapper">
                       <input
                         type={showConfirmPw ? 'text' : 'password'}
-                        className="glass-input w-100"
+                        className={`glass-input w-100 ${passwordErrors.confirm_password ? 'input-error' : ''}`}
                         value={passwordData.confirm_password}
                         onChange={(e) => {
                           setPasswordData({ ...passwordData, confirm_password: e.target.value });
                           if (passwordErrors.confirm_password) setPasswordErrors({ ...passwordErrors, confirm_password: null });
                         }}
-                        style={{ borderColor: passwordErrors.confirm_password ? '#f87171' : undefined }}
-                        required
                       />
                       <button
                         type="button"
@@ -980,11 +912,7 @@ export default function Profile() {
                         {showConfirmPw ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>
                     </div>
-                    {passwordErrors.confirm_password && (
-                      <span className="text-danger mt-1 d-block" style={{ fontSize: '12.5px', color: '#f87171' }}>
-                        {passwordErrors.confirm_password}
-                      </span>
-                    )}
+                    <FieldError message={passwordErrors.confirm_password} />
                   </div>
                 </div>
 
@@ -1029,7 +957,7 @@ export default function Profile() {
                   <div className="mb-4">
                     <input
                       type="text"
-                      className="glass-input text-center fw-bold letter-spacing-lg w-100"
+                      className={`glass-input text-center fw-bold letter-spacing-lg w-100 ${otpError ? 'input-error' : ''}`}
                       placeholder="000000"
                       maxLength={6}
                       value={otpInput}
@@ -1037,14 +965,8 @@ export default function Profile() {
                         setOtpInput(e.target.value.replace(/[^0-9]/g, ''));
                         if (otpError) setOtpError('');
                       }}
-                      style={{ borderColor: otpError ? '#f87171' : undefined }}
-                      required
                     />
-                    {otpError && (
-                      <span className="text-danger mt-2 d-block text-center" style={{ fontSize: '12.5px', color: '#f87171' }}>
-                        {otpError}
-                      </span>
-                    )}
+                    <FieldError message={otpError} />
                   </div>
 
                   <div className="d-flex justify-content-center align-items-center gap-3">
